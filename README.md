@@ -23,7 +23,7 @@ Files used: `games.csv` and `team_box.csv`. Place both in the `data/` folder bef
 - `data_prep.R`: filters the original CSVs and saves `.rds` files to `data/`
 - `data/`: the input CSVs and the saved `.rds` files the app reads
 - `data_exploration.qmd`: checks on lead values, sample sizes, and season coverage
-- `written-responses.qmd`: written answers for each visualization
+- `written-responses.qmd`: written write up explaining main findings, visualizations' usage, and limitations
 
 ## Requirements
 
@@ -41,8 +41,3 @@ install.packages(c("shiny", "dplyr", "ggplot2", "scales", "plotly", "readr", "ar
 2. Make sure `games.csv` and `team_box.csv` are in the `data/` folder.
 3. Open `data_prep.R` and run it to create the `.rds` files. Skip this step if the `.rds` files are already in `data/`.
 4. Open `app.R` and click **Run App**.
-
-## App Limitations* 
-- Lead data: The lead numbers come from ESPN, and they may not match the exact moment a lead happened during the game.
-- Patterns, not causes: The charts in the Shiny app show that away teams lose big leads more often. However, this shows a correlation, so we cannot say that playing away is the cause.
-- Team strength: This app did not consider how good each team was. Therefore, we are unable to determine whether stronger teams play more home games, which means some of the home-and-away gap could come from team strength rather than venue.

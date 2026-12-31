@@ -1,0 +1,31 @@
+---
+title: "STAT 302 Final Project: Written Responses"
+author: "Wiktoria Mleczko"
+format: html
+editor: visual
+---
+
+## Visualization 1: Blown Leads Chart  
+
+This visualization shows that, in general, away teams blow leads more often than home teams, which is the core insight. When the lead is at least 15 points, away teams' blown-lead rate is roughly 4 to 6 percent, which is around twice as high as home teams' rate of 1.5 to 3 percent. As you try to look at bigger leads, the gap still holds, despite the graph getting noisier.
+
+For this chart, the widgets I added are a lead size slider, so people can see how changing the minimum lead changes the data. I also added a season slider, so people can look at different time frames and see how the trends differ from year to year, based on the years they include. Next, I added team type checkboxes, so a viewer can look only at home or away games. Finally, I added a reference line that shows the average blown-lead rate for the selected seasons, to give a baseline for comparison. This data helps us see the share of teams that lost after holding a big lead, and how that share relates to whether the team was playing at home or away.
+
+## Visualization 2: Team Explorer Table and Chart  
+
+The core insight of this visualization is that a team's record is made up of different kinds of games, so two teams with the same win total can have very different seasons. The explorer shows a team's record broken into different kinds of games, marking each win and loss as either a blowout (decided by 20 or more points) or a close game. This lets a viewer see more than a win-loss total. It helps someone look at a specific team and season and ask how many close games it had, whether its wins were lopsided, and where its losses came from.
+
+The widgets are season and team dropdowns, which let the user pick the team and year they care about. The list of teams updates to match the season. Dropdowns suit this view because there are many teams and seasons, and a viewer can't scan them all at once. Two sets of radio buttons narrow the view: one for all games, blowouts only, or close games only, and one for all results, wins only, or losses only. I included both the chart and the table so someone can look up a specific game by date in the table, and see the overall distribution at a glance in the chart. To compare across seasons or teams, the user can change the season or team dropdown and look at the chart again.
+
+## Limitations  
+
+There are limitations to my visualizations:
+
+1.  The lead numbers I used come from ESPN's records and may not match the exact moment a lead happened.
+2.  The data shows a pattern, not a cause, so I can't prove why away teams lose big leads more often.
+3.  Stronger teams may also play more home games, so part of the gap could come from team strength rather than where they played. The data doesn't measure how strong each team is.
+4.  I defined a blowout as a final margin of 20 points or more, which is based on a common rule of thumb for this project, but not an official standard.
+
+## Data Source  
+
+The data is from the Northwestern University Data Visualization Championship's NCAA Women's College Basketball dataset. Accessed December 8, 2026. https://uofi.app.box.com/s/vhbl9evt5aoqyiduq4pkgehm5on9cuaq

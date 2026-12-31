@@ -1,0 +1,225 @@
+---
+title: "Final Project Data Exploration"
+author: "Wiktoria Mleczko"
+format: html
+execute: 
+  echo: true
+  warning: false
+---
+
+# Data Loading
+```{r}
+# Load libraries
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(arrow)  # to open a paraquet file
+
+# Load datasets
+games <- open_dataset("data/games.parquet")
+team_box <- open_dataset("data/team_box.parquet")
+play_by_play <- open_dataset("data/play_by_play.parquet")
+
+team_box %>%
+  filter(!is.na(largest_lead)) %>%
+  summarise(
+    over_100 = sum(largest_lead > 100),
+    over_own_score = sum(largest_lead > team_score)
+  )
+
+```
+
+# Data Exploration
+
+```{r}
+#| echo: false
+
+# Exploring Loading dataset games
+head(games)
+
+# Get total number of rows, columns
+print(dim(games))
+
+# Check data types
+str(games)
+
+# Creating a new dataset that only has info I need 
+games_info <- games %>%
+  select(
+    game_id, game_date,
+    season, season_type, 
+    home_id, home_display_name, 
+    away_id, away_display_name,
+    home_conference_id, away_conference_id,
+    home_score, away_score, 
+    home_winner, away_winner,
+    neutral_site, 
+    conference_competition, tournament_id,
+    notes_headline, status_type_alt_detail,
+    attendance, venue_full_name, venue_capacity
+  )
+```
+```{r}
+# Summary of games dataset
+summary(games_info)
+```
+```{r}
+# N/A Values (most to least)
+sort(colSums(is.na(games_info)), decreasing = TRUE)
+```
+```{r}
+#| echo: false
+
+# Exploring Loading dataset team_box
+head(team_box)
+
+# Get total number of rows, columns
+print(dim(team_box))
+
+# Check data types
+str(team_box)
+
+# Checking the missing values in the dataset
+sort(colSums(is.na(team_box)), decreasing = TRUE)
+```
+```{r}
+# Summary of team box dataset
+summary(team_box)
+```
+```{r}
+# Exploration on the play_by_play parquet file
+play_by_play %>% head(5) %>% collect()
+
+play_by_play %>%
+  group_by(season) %>%
+  summarise(plays = n(), avg_points = mean(score_value, na.rm = TRUE)) %>%
+  collect()
+
+# Final score from the games table
+games_info %>%
+  filter(game_id == 401365978) %>%
+  select(home_score, away_score)
+
+# Sum of points from the play-by-play for the same game
+play_by_play %>%
+  filter(game_id == 401365978, scoring_play) %>%
+  summarise(total_points = sum(score_value, na.rm = TRUE)) %>%
+  collect()
+
+games_info %>%
+  filter(game_id == 401365978) %>%
+  mutate(total = home_score + away_score) %>%
+  select(home_display_name, home_score, away_display_name, away_score, total)
+
+play_by_play %>%
+  filter(season == 2024) %>%
+  group_by(scoring_play) %>%
+  summarise(plays = n(), avg_score_value = mean(score_value, na.rm = TRUE)) %>%
+  collect()
+
+play_by_play %>%
+  filter(scoring_play) %>%
+  group_by(season) %>%
+  summarise(avg_points_per_score = mean(score_value, na.rm = TRUE),
+            scoring_plays = n()) %>%
+  collect() %>%
+  print(n = 30)
+
+games_info %>%
+  filter(!is.na(home_score), !is.na(away_score)) %>%
+  group_by(season) %>%
+  summarise(games = n(),
+            pts_per_game = mean(home_score + away_score)) %>%
+  print(n = 30)
+
+home_games <- games_info %>%
+  filter(!neutral_site, !is.na(home_winner))
+
+home_by_season <- home_games %>%
+  group_by(season) %>%
+  summarise(home_win_rate = mean(home_winner),
+            games = n(), .groups = "drop") %>%
+  filter(games >= 100)
+
+mean(home_games$home_winner)   # overall home win rate
+
+plot_ly(home_by_season, x = ~season, y = ~home_win_rate,
+        type = "scatter", mode = "lines+markers",
+        text = ~games,
+        hovertemplate = "Season: %{x}<br>Home win rate: %{y:.1%}<br>Games: %{text}<extra></extra>") %>%
+  layout(title = "Home win rate by season (non-neutral games)",
+         xaxis = list(title = "Season"),
+         yaxis = list(title = "Home win rate", tickformat = ".0%"))
+```
+```{r}
+
+lead_games <- team_box %>%
+  filter(!is.na(largest_lead), !is.na(team_winner))
+
+lead_tbl <- lead_games %>%
+  mutate(lead_bucket = case_when(
+    largest_lead >= 20 ~ "20+",
+    largest_lead >= 15 ~ "15-19",
+    largest_lead >= 10 ~ "10-14",
+    TRUE ~ "under 10"
+  )) %>%
+  group_by(lead_bucket) %>%
+  summarise(win_rate = mean(team_winner),
+            games = n(), .groups = "drop") %>%
+  mutate(lead_bucket = factor(lead_bucket,
+                              levels = c("under 10", "10-14", "15-19", "20+")))
+
+lead_tbl
+
+plot_ly(lead_tbl, x = ~lead_bucket, y = ~win_rate, type = "bar",
+        text = ~games,
+        hovertemplate = "Largest lead: %{x}<br>Win rate: %{y:.1%}<br>Games: %{text}<extra></extra>") %>%
+  layout(title = "How often teams win after building a lead",
+         xaxis = list(title = "Largest lead during the game"),
+         yaxis = list(title = "Win rate", tickformat = ".0%"))
+
+team_box %>%
+  filter(!is.na(largest_lead), largest_lead >= 15) %>%
+  group_by(team_home_away) %>%
+  summarise(led_15_plus = n(),
+            blown_rate = mean(!team_winner),
+            .groups = "drop")
+
+team_box %>%
+  filter(!is.na(largest_lead), largest_lead >= 15) %>%
+  mutate(lead_bucket = if_else(largest_lead >= 20, "20+", "15-19")) %>%
+  group_by(lead_bucket, team_home_away) %>%
+  summarise(led_15_plus = n(),
+            blown_rate = mean(!team_winner),
+            .groups = "drop")
+
+lead_season <- team_box %>%
+  filter(!is.na(largest_lead), largest_lead >= 15) %>%
+  group_by(season, team_home_away) %>%
+  summarise(led_15_plus = n(),
+            blown_rate = mean(!team_winner),
+            .groups = "drop")
+
+print(lead_season, n = 50)
+
+plot_ly(lead_season, x = ~season, y = ~blown_rate, color = ~team_home_away,
+        type = "scatter", mode = "lines+markers",
+        text = ~led_15_plus,
+        hovertemplate = "Season: %{x}<br>Blown rate: %{y:.1%}<br>Leads 15+: %{text}<extra></extra>") %>%
+  layout(title = "Blown 15+ leads by season, road vs. home",
+         xaxis = list(title = "Season"),
+         yaxis = list(title = "Blown lead rate", tickformat = ".0%"))
+
+lead_season %>%
+  select(season, team_home_away, led_15_plus, blown_rate) %>%
+  print(n = 50)
+
+lead_wide <- lead_season %>%
+  filter(season >= 2016) %>%
+  select(season, team_home_away, led_15_plus, blown_rate) %>%
+  pivot_wider(names_from = team_home_away,
+              values_from = c(led_15_plus, blown_rate)) %>%
+  mutate(road_minus_home = blown_rate_away - blown_rate_home)
+
+print(lead_wide, width = Inf)
+```

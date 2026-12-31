@@ -1,0 +1,25 @@
+# ESPN Women's College Basketball: Big Leads and Blowouts
+
+This is an interactive Shiny app about how often teams lose big leads, and what
+one team's season looks like game by game.
+
+## Data
+
+Northwestern University Data Visualization Championship's NCAA Women's College Basketball data set. 
+Accessed December 8, 2026. https://uofi.app.box.com/s/vhbl9evt5aoqyiduq4pkgehm5on9cuaq
+
+The underlying game data originates from ESPN.
+
+Files used: team box scores (team_box), and games.
+
+## Files
+
+- app.R: the Shiny app
+- data/: the saved .rds files the app reads
+- data_prep.R: builds the .rds files from the original CSVs
+- written_response.qmd: written answers for each visualization
+
+## How to run
+
+1. Open the .Rproj file in RStudio.
+2. Open app.R and click Run App.

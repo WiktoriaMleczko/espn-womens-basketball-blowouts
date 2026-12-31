@@ -1,11 +1,4 @@
----
-title: "Final Project Data Exploration"
-author: "Wiktoria Mleczko"
-format: html
-execute: 
-  echo: true
-  warning: false
----
+## Data Exploration 
 
 # Data Loading
 ```{r}

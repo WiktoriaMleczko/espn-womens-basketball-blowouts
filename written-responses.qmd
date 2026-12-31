@@ -1,9 +1,4 @@
----
-title: "STAT 302 Final Project: Written Responses"
-author: "Wiktoria Mleczko"
-format: html
-editor: visual
----
+## Project Write Up
 
 ## Visualization 1: Blown Leads Chart  
 

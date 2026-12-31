@@ -37,7 +37,7 @@ install.packages(c("shiny", "dplyr", "ggplot2", "scales", "plotly", "readr", "ar
 
 ## How to run
 
-1. Open `Mleczko_Wiktoria_Final_Project.Rproj` in RStudio.
+1. Open `Project.Rproj` in RStudio.
 2. Make sure `games.csv` and `team_box.csv` are in the `data/` folder.
 3. Open `data_prep.R` and run it to create the `.rds` files. Skip this step if the `.rds` files are already in `data/`.
 4. Open `app.R` and click **Run App**.

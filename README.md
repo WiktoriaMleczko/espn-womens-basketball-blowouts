@@ -42,15 +42,13 @@ install.packages(c("shiny", "dplyr", "ggplot2", "scales", "plotly", "readr", "ar
 3. Open `data_prep.R` and run it to create the `.rds` files. Skip this step if the `.rds` files are already in `data/`.
 4. Open `app.R` and click **Run App**.
 
-## Notes on the data
-
-- Seasons 2016 to 2025 are included. Earlier seasons have much smaller samples, and 2026 is incomplete.
-- Games without a recorded largest lead (about 25%) are excluded.
-- Leads larger than the team's final score are removed as implausible.
-- A blowout is defined as a final margin of 20 points or more. This is a common rule of thumb for this project, not an official standard.
+## Other Notes About App Features
+- Years: I used seasons 2016 to 2025. Before 2016, there are far fewer games with lead data, so the results would be less reliable. I left out 2026 because the season wasn't finished when I got the data.
+- Missing leads: About 25% of games have no largest-lead value in ESPN's data. I removed those games because I couldn't tell whether they had a big lead.
+- Impossible leads: I removed any row where the largest lead was bigger than the team's final score. A team can't end with fewer points than its biggest lead, so those values must be errors.
+- Blowouts: I counted a game as a blowout if the final margin was 20 points or more. That's a common rule of thumb I used for this project, not an official definition.
 
 ## Limitations
-
-- Lead values come from ESPN's records and may not match the exact moment a lead happened.
-- The data shows patterns, not causes.
-- Team strength isn't measured, so it can't be separated from home and away effects.
+- Lead data: The lead numbers come from ESPN, and they may not match the exact moment a lead happened during the game.
+- Patterns, not causes: The charts show that away teams lose big leads more often. They don't show why.
+- Team strength: I didn't measure how good each team was. Stronger teams might play more home games, so some of the home-and-away gap could come from team strength instead.

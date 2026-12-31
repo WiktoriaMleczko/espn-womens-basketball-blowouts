@@ -18,7 +18,7 @@ Files used: `games.csv` and `team_box.csv`. Place both in the `data/` folder bef
 
 ## Files
 
-- `Mleczko_Wiktoria_Final_Project.Rproj`: RStudio project file
+- `Project.Rproj`: RStudio project file
 - `app.R`: the Shiny app
 - `data_prep.R`: filters the original CSVs and saves `.rds` files to `data/`
 - `data/`: the input CSVs and the saved `.rds` files the app reads
